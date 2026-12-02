@@ -34,15 +34,12 @@
         let starting = null;
         let saving = false;
         let saveAgain = false;
-        let status = dashboard?.querySelector('[data-bmb-save-status]');
-        if (!status) {
-            status = document.createElement('p');
-            status.className = 'bmb-video-save-status';
-            status.setAttribute('role', 'status');
-            status.setAttribute('aria-live', 'polite');
-            status.style.cssText = 'padding:12px 16px;font-size:13px;line-height:1.5';
-            (video.closest('.tutor-video-player') || video.parentElement).appendChild(status);
-        }
+        const status = document.createElement('p');
+        status.className = 'bmb-video-save-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        status.style.cssText = 'padding:12px 16px;font-size:13px;line-height:1.5';
+        (video.closest('.tutor-video-player') || video.parentElement).appendChild(status);
         async function request(mode, ranges = []) {
             const body = new URLSearchParams({action: 'bmb_student_video', nonce: bmbStudent.nonce, lesson_id: lessonId, mode, token, ranges: JSON.stringify(ranges)});
             const response = await fetch(bmbStudent.ajaxUrl, {method: 'POST', body, credentials: 'same-origin', keepalive: true});
@@ -64,42 +61,9 @@
                 status.textContent = 'Your previous class completion is preserved. Reviewing this class is optional.';
                 return;
             }
-            if (!dashboard) {
-                status.textContent = data.complete ? 'Class complete: notebook downloaded, full video watched, and quiz passed.' : (remaining || `${data.percent}% watched. Progress saved.`);
-                return;
-            }
-            dashboard.querySelector('[data-bmb-watch-label]').textContent = `${data.percent}% watched`;
-            if (data.video_complete) dashboard.querySelector('[data-bmb-video-check]').textContent = '✓';
-            const row = dashboard.querySelector(`[data-bmb-class="${lessonId}"]`);
-            if (row) {
-                const detail = row.querySelector('[data-bmb-class-detail]');
-                detail.textContent = detail.textContent.replace(/^\d+% watched/, `${data.percent}% watched`);
-                if (data.complete && row.dataset.complete !== 'true') {
-                    detail.textContent = `${data.percent}% watched · Quiz passed`;
-                    row.dataset.complete = 'true';
-                    row.querySelector('[data-bmb-class-status]').textContent = 'Completed';
-                    const indicator = row.querySelector('.bmb-class-indicator');
-                    indicator.textContent = '✓'; indicator.classList.add('is-complete');
-                    const count = dashboard.querySelector('[data-bmb-total-completed]');
-                    count.textContent = String(Number(count.textContent) + 1);
-                    const progress = dashboard.querySelector('[data-bmb-total-progress]');
-                    progress.value = Number(count.textContent);
-                    dashboard.querySelector('[data-bmb-total-percent]').textContent = `${Math.floor(progress.value / progress.max * 100)}%`;
-                    const moduleCount = row.closest('[data-bmb-module]').querySelector('[data-bmb-module-count]');
-                    moduleCount.textContent = String(Number(moduleCount.textContent) + 1);
-                    dashboard.querySelector('[data-bmb-completion-label]').textContent = 'Completed — review this class anytime.';
-                    filterClasses();
-                } else if (!data.complete && (data.percent > 0 || data.notebook_downloaded)) {
-                    row.querySelector('[data-bmb-class-status]').textContent = 'In progress';
-                }
-            }
-            const nextLink = dashboard.querySelector('[data-bmb-continue]');
-            if (data.complete && nextLink && Object.hasOwn(data, 'next_url')) {
-                nextLink.href = data.next_url || '#bmb-syllabus';
-                nextLink.textContent = data.next_url ? 'Continue Learning →' : 'Review your completed course →';
-            }
-            status.textContent = data.complete ? 'Class complete! Your progress is saved.' : (remaining || `${data.percent}% watched. Progress saved automatically.`);
+            status.textContent = data.complete ? 'Class complete: notebook downloaded, full video watched, and quiz passed.' : (remaining || `${data.percent}% watched. Progress saved.`);
         }
+
         async function save() {
             if (saving) {saveAgain = true; return;}
             if (!video.played.length) return;

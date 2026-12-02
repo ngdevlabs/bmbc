@@ -48,12 +48,23 @@ try {
     $assert( bmb_student_can_access( 501, $student_id ) && ! bmb_student_can_access( 521, $student_id ), 'Existing free-preview and paid-access boundaries are preserved.' );
     $assert( $drip->is_lock_lesson( 504 ), 'Tutor locks the Class 1 quiz before its video is watched.' );
 
+    $sidebar = static function ( $id ) {
+        return tutor_get_template_html( 'learning-area.components.sidebar-nav-item', array( 'item' => get_post( $id ), 'can_access' => true, 'icon' => \TUTOR\Icon::COURSES ) );
+    };
+    $new_sidebar = $sidebar( $lesson_id );
+    $assert( false !== strpos( $new_sidebar, 'Download your Class 1 Notebook' ) && false !== strpos( $new_sidebar, 'data-bmb-notebook="501"' ), 'The lesson sidebar provides a tracked Class 1 notebook download.' );
+    $assert( false === strpos( $new_sidebar, 'is-complete' ) && false === strpos( $new_sidebar, '<input' ), 'A new sidebar has no completion checkmark or manually selectable control.' );
+    $assert( false === strpos( $sidebar( 521 ), 'data-bmb-notebook=' ), 'The sidebar does not offer notebook downloads for inaccessible paid classes.' );
+    $assert( '' === trim( tutor_get_template_html( 'shared.tour' ) ), 'The introductory Tutor tour renders no overlay or Skip link.' );
+
     \Tutor\Models\LessonModel::mark_lesson_complete( $lesson_id, $student_id );
     $assert( ! get_user_meta( $student_id, '_tutor_completed_lesson_id_' . $lesson_id, true ), 'Direct Tutor auto-completion cannot bypass the requirements.' );
 
     $set_ranges( array( array( 0, $duration * 0.95 ) ) );
     $set_attempt( 100 );
     $assert( ! bmb_student_class_status( $class, $student_id )['complete'], 'A passed quiz plus 95% watched is insufficient.' );
+    $assert( false === strpos( $sidebar( $lesson_id ), 'is-complete' ), 'A quiz pass with a partial video cannot show a completed class in the sidebar.' );
+
     $assert( $drip->is_lock_lesson( 504 ), 'A partially watched video does not unlock its quiz.' );
     $assert( false === update_user_meta( $student_id, '_tutor_completed_lesson_id_' . $lesson_id, time() ), 'Manual completion metadata writes are also guarded.' );
 
@@ -93,6 +104,11 @@ try {
     $assert( ! bmb_student_class_status( $class, $student_id )['complete'], 'An attempt awaiting grading cannot count.' );
     $set_attempt( 100 );
     $assert( bmb_student_class_status( $class, $student_id )['complete'], 'Full video and a graded passing quiz complete the class.' );
+    $verified_sidebar = $sidebar( $lesson_id );
+    $assert( false !== strpos( $verified_sidebar, 'is-complete' ) && false !== strpos( $verified_sidebar, 'Class complete' ), 'The sidebar class checkmark appears only after all verified requirements are met.' );
+    $assert( false !== strpos( $verified_sidebar, 'data-downloaded="true"' ) && false !== strpos( $verified_sidebar, '✓ Full class video watched' ), 'The sidebar separately reflects verified notebook and video completion.' );
+    $assert( array( 504 ) === bmb_student_requirement_state( $lesson_id, $student_id )['passed_quiz_ids'] && false !== strpos( $sidebar( 504 ), 'Quiz passed' ), 'Sidebar quiz checkmarks use finalized passing attempts.' );
+
     bmb_student_sync_completion( $lesson_id, $student_id );
     $assert( (bool) get_user_meta( $student_id, '_tutor_completed_lesson_id_' . $lesson_id, true ), 'Verified completion synchronizes into Tutor LMS.' );
     $assert( bmb_student_navigation_requirement( 505, $student_id )['allowed'], 'Meeting all three requirements unlocks the next class.' );

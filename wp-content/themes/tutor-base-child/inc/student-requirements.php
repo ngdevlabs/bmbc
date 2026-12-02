@@ -2,6 +2,18 @@
 /** Persist notebook clicks and enforce BMBC progression for the authenticated student. */
 defined( 'ABSPATH' ) || exit;
 
+/** Number classes in syllabus order, independently of their authored titles. */
+function bmb_student_class_number( $lesson_id ) {
+    $number = 0;
+    foreach ( bmb_student_curriculum() as $module ) {
+        foreach ( $module['classes'] as $id => $class ) {
+            ++$number;
+            if ( (int) $id === (int) $lesson_id ) { return $number; }
+        }
+    }
+    return 0;
+}
+
 function bmb_student_notebook( $lesson_id ) {
     static $cache = array();
     if ( ! array_key_exists( $lesson_id, $cache ) ) {
@@ -92,7 +104,18 @@ function bmb_student_requirement_state( $lesson_id, $user_id ) {
         if ( ! $state['video']['complete'] ) { $missing[] = 'Watch the full class video (' . $state['video']['percent'] . '% watched).'; }
         if ( ! $state['quiz_passed'] ) { $missing[] = 'Pass the class quiz.'; }
     }
-    return array( 'lesson_id' => (int) $lesson_id, 'title' => $class['lesson']->post_title, 'notebook_downloaded' => $state['notebook_downloaded'], 'video_complete' => (bool) $state['video']['complete'], 'percent' => $state['video']['percent'], 'quiz_passed' => $state['quiz_passed'], 'complete' => (bool) $state['complete'], 'grandfathered' => $state['grandfathered'], 'missing' => $missing );
+    return array(
+        'lesson_id' => (int) $lesson_id,
+        'title' => $class['lesson']->post_title,
+        'notebook_downloaded' => $state['notebook_downloaded'],
+        'video_complete' => (bool) $state['video']['complete'],
+        'percent' => $state['video']['percent'],
+        'quiz_passed' => $state['quiz_passed'],
+        'passed_quiz_ids' => array_values( array_filter( $class['quizzes'], static fn( $id ) => bmb_student_quiz_passed( $id, $user_id ) ) ),
+        'complete' => (bool) $state['complete'],
+        'grandfathered' => $state['grandfathered'],
+        'missing' => $missing,
+    );
 }
 
 /** Resolve the first unmet requirement, keeping access and completion independent. */
