@@ -19,3 +19,10 @@ body .bmb-notebook-download:focus-visible { outline: 3px solid #0756a3; outline-
 @media (max-width: 700px) { .bmb-class-requirements { grid-template-columns: 1fr; } }
 /* Keep Next clear of the existing language selector on narrow screens. */
 @media (max-width: 700px) { body.bmb-learning-page .tutor-learning-area-footer { padding-right: 148px; } }
+
+/* Verified completion indicators are text, never selectable controls. */
+.bmb-sidebar-check { flex: 0 0 20px; align-self: center; color: #536558; font-size: 18px; line-height: 1; text-align: center; }
+.bmb-sidebar-check.is-complete { color: #176b53; font-weight: 700; }
+.bmb-sidebar-requirements { padding: 0 16px 14px 36px; font-size: 13px; line-height: 1.5; }
+.bmb-sidebar-requirements a { display: block; padding: 6px 0; }
+.bmb-sidebar-requirements p { margin: 6px 0 0; color: #435c50; font-size: 12px; }

@@ -39,8 +39,18 @@ get_header();
                 <input id="signup-state-other" name="state" autocomplete="address-level1" maxlength="100" value="<?php echo esc_attr( 'US' !== $country ? $state : '' ); ?>" <?php echo 'US' === $country ? 'hidden disabled' : 'required'; ?>>
             </div>
             <div><label for="signup-email">Email</label><input id="signup-email" type="email" name="email" autocomplete="email" required value="<?php echo esc_attr( bmb_signup_value( 'email' ) ); ?>"></div>
-            <div><label for="signup-password">Password</label><input id="signup-password" type="password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="signup-password-hint"><small id="signup-password-hint">Use at least 8 characters.</small></div>
-            <div><label for="signup-confirm-password">Confirm Password</label><input id="signup-confirm-password" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" required></div>
+            <?php foreach ( array( 'password' => 'Password', 'confirm-password' => 'Confirm Password' ) as $field => $label ) : ?>
+            <div>
+                <label for="signup-<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $label ); ?></label>
+                <div class="bmb-signup-password-field">
+                    <input id="signup-<?php echo esc_attr( $field ); ?>" type="password" name="<?php echo 'password' === $field ? 'password' : 'password_confirmation'; ?>" autocomplete="new-password" minlength="8" required <?php if ( 'password' === $field ) : ?>aria-describedby="signup-password-hint"<?php endif; ?>>
+                    <button type="button" class="bmb-signup-password-toggle" data-bmb-password-toggle="signup-<?php echo esc_attr( $field ); ?>" aria-controls="signup-<?php echo esc_attr( $field ); ?>" aria-label="<?php echo esc_attr( 'Show ' . strtolower( $label ) ); ?>" aria-pressed="false" hidden>
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="bmb-password-slash" d="m3 3 18 18"/></svg>
+                    </button>
+                </div>
+                <?php if ( 'password' === $field ) : ?><small id="signup-password-hint">Use at least 8 characters.</small><?php endif; ?>
+            </div>
+            <?php endforeach; ?>
             <?php do_action( 'tutor_student_reg_form_middle' ); do_action( 'register_form' ); do_action( 'tutor_student_reg_form_end' ); ?>
             <?php $consents = LegalConsent::get_consent_by_display_key( LegalConsent::DISPLAY_ON_STD_REG ); ?>
             <?php foreach ( $consents as $consent ) { LegalConsent::render_consent_field( $consent, 'bmb-signup-consent' ); } ?>

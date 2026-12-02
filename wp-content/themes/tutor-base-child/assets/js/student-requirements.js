@@ -22,6 +22,27 @@
         toast.hidden = false; toast.classList.remove('bmb-notice-fading');
         fadeTimer = setTimeout(() => { toast.classList.add('bmb-notice-fading'); removeTimer = setTimeout(() => { toast.hidden = true; }, 250); }, 5000);
     }
+    function updateSidebar(state) {
+        const row = document.querySelector(`[data-bmb-sidebar-lesson="${state.lesson_id}"]`);
+        function setCheck(link, complete, label) {
+            if (!link) return;
+            const check = link.querySelector('[data-bmb-sidebar-check]');
+            if (check) { check.textContent = complete ? '✓' : '○'; check.classList.toggle('is-complete', Boolean(complete)); }
+            const status = link.querySelector('[data-bmb-sidebar-status]');
+            if (status) status.textContent = label;
+        }
+        setCheck(row, state.complete, state.complete ? 'Class complete' : 'Class in progress');
+        const requirements = document.querySelector(`[data-bmb-sidebar-requirements="${state.lesson_id}"]`);
+        const videoStatus = requirements?.querySelector('[data-bmb-sidebar-video-status]');
+        if (videoStatus) videoStatus.textContent = state.video_complete ? '✓ Full class video watched' : `${state.percent}% of class video watched`;
+        const notebookStatus = requirements?.querySelector('[data-bmb-sidebar-notebook-status]');
+        if (notebookStatus) notebookStatus.textContent = state.notebook_downloaded ? ' — Download recorded' : ' — Download required';
+        const item = classes.get(String(state.lesson_id));
+        item?.quizzes.forEach(quiz => {
+            const passed = (state.passed_quiz_ids || []).includes(quiz.id);
+            setCheck(document.querySelector(`[data-bmb-sidebar-quiz="${quiz.id}"]`), passed, passed ? 'Quiz passed' : 'Quiz to pass');
+        });
+    }
     function update(state) {
         const item = classes.get(String(state.lesson_id)); if (item) item.state = state;
         document.querySelectorAll('[data-bmb-notebook-status]').forEach(el => {
@@ -29,6 +50,7 @@
         });
         document.querySelectorAll('[data-bmb-notebook-check]').forEach(el => { if (el.dataset.bmbNotebookCheck === String(state.lesson_id)) el.checked = state.notebook_downloaded; });
         document.querySelectorAll('[data-bmb-notebook]').forEach(el => { if (el.dataset.bmbNotebook === String(state.lesson_id)) el.dataset.downloaded = String(state.notebook_downloaded); });
+        updateSidebar(state);
         document.dispatchEvent(new CustomEvent('bmb:requirements', {detail: state}));
     }
     async function request(mode, id) {
@@ -57,7 +79,7 @@
         const el = event.target.closest('a, button'); if (!el || el.classList.contains('bmb-notebook-transfer')) return;
         const notebook = el.dataset.bmbNotebook;
         if (notebook) {
-            event.preventDefault();
+            event.preventDefault(); event.stopImmediatePropagation();
             if (pending) return;
             pending = true;
             try {
@@ -83,7 +105,7 @@
         finally { pending = false; }
     }, true);
     document.addEventListener('bmb:video-progress', event => {
-        const item = classes.get(String(event.detail.lesson_id)); if (item) item.state = {...item.state, ...event.detail};
+        const item = classes.get(String(event.detail.lesson_id)); if (item) { item.state = {...item.state, ...event.detail}; updateSidebar(item.state); }
     });
     document.addEventListener('visibilitychange', async () => {
         if (document.hidden) return;

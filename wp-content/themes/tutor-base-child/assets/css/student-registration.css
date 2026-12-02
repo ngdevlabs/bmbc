@@ -17,3 +17,11 @@
 .bmb-signup-errors ul { margin: 0; padding-left: 18px; }
 .bmb-signup-form .bmb-signup-consent { display: block; line-height: 1.6; font-weight: 400; }
 @media (max-width: 600px) { .bmb-signup-main { padding: 0 16px 28px; } .bmb-signup-card { padding: 24px 20px; margin-top: 24px; } .bmb-signup-row { grid-template-columns: 1fr; gap: 18px; } }
+
+.bmb-signup-password-field { position: relative; }
+.bmb-signup-form .bmb-signup-password-field input { padding-right: 52px; }
+.bmb-signup-password-toggle { position: absolute; top: 1px; right: 1px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #435c50; cursor: pointer; }
+.bmb-signup-password-toggle:hover { background: #edf3e9; }
+.bmb-signup-password-toggle:focus-visible { outline: 2px solid #176b53; outline-offset: 2px; }
+.bmb-password-slash { display: none; }
+.bmb-signup-password-toggle[aria-pressed="true"] .bmb-password-slash { display: block; }
